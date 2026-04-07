@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  shadowDatabaseUrl= env("SHADOW_DATABASE_URL")
+}
+
+model Usuario {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  nombre          String?
+  suscripcion     String    @default("GRATIS") // GRATIS | PREMIUM
+  perfiles        Persona[]
+  createdAt       DateTime  @default(now())
+}
+
+model Persona {
+  id              String    @id @default(uuid())
+  nombre          String
+  apellidos       String
+  rut             String?   @unique
+  fechaNacimiento DateTime
+  sexo            String?   // MASCULINO | FEMENINO
+  embarazada      Boolean   @default(false)
+  usuarioId       String
+  usuario         Usuario   @relation(fields: [usuarioId], references: [id])
+  registros       RegistroVacuna[]
+  createdAt       DateTime  @default(now())
+}
+
+model VacunaMaestra {
+  id              String    @id @default(uuid())
+  nombre          String    @unique
+  descripcion     String?
+  edadMeses       Int       // Edad recomendada en meses
+  obligatoria     Boolean   @default(true)
+  registros       RegistroVacuna[]
+}
+
+model RegistroVacuna {
+  id              String    @id @default(uuid())
+  personaId       String
+  persona         Persona   @relation(fields: [personaId], references: [id])
+  vacunaId        String
+  vacuna          VacunaMaestra @relation(fields: [vacunaId], references: [id])
+  fechaAplicacion DateTime
+  recinto         String
+  direccion       String?
+  comentarios     String?
+  createdAt       DateTime  @default(now())
+}
